@@ -1,6 +1,6 @@
-# Nikon Expeed 4/5 DSLR 固件工具（`tools` 分支）
+# Nikon Expeed 3/4/5 DSLR 固件工具（`tools` 分支）
 
-尼康 EXPEED 4/5 单反固件更新包的解包、校验、切模块与重封装工具。
+尼康 EXPEED 3/4/5 单反固件更新包的解包、校验、切模块与重封装工具。
 
 本仓库是 [LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool) 的 `tools` 分支（fork），只保留可直接使用的工具、密钥数据与简明说明；研究记录、验证过程和历史脚本保留在原项目。
 
@@ -10,7 +10,7 @@
 
 ## 功能
 
-- 解密并校验 legacy 包装的 EXPEED 4/5 单反固件（标签位于 `0x00` 或 `0x20`）。
+- 解密并校验 legacy 包装的 EXPEED 3/4/5 单反固件（标签位于 `0x00` 或 `0x20`）。
 - 解出模块目录，校验模块 CRC16 与整包 CRC16，并按模块切分。
 - 重建目录、替换或修补模块、重算两级 CRC；输出默认跟随输入形态（加密/明文）。
 - 支持包装 B 的头部摘要重算（提供该机型的 K8 密钥时）。
@@ -98,7 +98,7 @@ python extract_key_mix.py  --firmware-dir corpus --out key.json   # 两种包装
 
 ## 已收录的机型与版本
 
-`key_all.json` 的 `sources` / `validated` 记录了以下 12 款机型、22 个版本：
+`key_all.json` 的 `sources` / `validated` 记录了以下 21 款机型、31 个版本：
 
 | 机型 | 版本 |
 | --- | --- |
@@ -114,8 +114,25 @@ python extract_key_mix.py  --firmware-dir corpus --out key.json   # 两种包装
 | D750 | 0101、0102、0111、0115 |
 | D810 | 0102、0114 |
 | D850 | 0101、0131 |
+| D4 | 0111 |
+| D800 | 0111 |
+| D800E | 0111 |
+| D600 | 0104 |
+| D610 | 0104 |
+| D3200 | 0104 |
+| D5200 | 0103 |
+| D7100 | 0105 |
+| Df | 0103 |
 
 已收录 K8 的机型：D3400、D500、D5600、D5、D7500、D850（见 `keys/`）。不在表中的机型未经验证。
+
+### Expeed 3 说明
+
+9 款 Expeed 3 单反（D4、D800、D800E、D600、D610、D3200、D5200、D7100、Df）全部是包装 A（标签位于 `0x00`），用同一组 `T1/T2/T3`、同一次 XOR 即可解开；两级 CRC 全过，9 款 `repack_firmware.py --selftest` 均与输入逐字节相同。
+
+- B 模块有两种指令集：D5200 / D7100 为小端 ARM；其余 7 款为大端富士通 FR。9 款 A 模块均为 MIPS32 大端。
+- **富士通 FR 不需要单独解密**：与 ARM / Expeed 4/5 使用同一套表和同一条解密路径，没有额外解密层；区别只在反汇编工具（FR 用 Ghidra 的 `fr60:BE:16:default`，Capstone 只覆盖 ARM）。
+- 逐模块证据、`e3_probe.py` 与更多说明见原项目的 [docs/e3-dslr.md](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool/blob/main/docs/e3-dslr.md)。
 
 ## 固件容器速查
 
@@ -130,7 +147,7 @@ python extract_key_mix.py  --firmware-dir corpus --out key.json   # 两种包装
 - **D750 的 `crc.bin` 标签**：`decrypt_firmware.py` 的严格校验要求 tag 全零，会拒绝 D750；`decrypt_dslr2.py` 使用放宽校验（仍检查目录与两级 CRC），`repack_firmware.py` 默认保留 tag。
 - **包装 B 头部摘要**：`repack_firmware.py` 在 body 改动时需要匹配的 K8 才能重算头部摘要；否则默认拒绝写盘（exit 8）。`--allow-stale-header` 会产生头部摘要过期（STALE）的输出。CRC/摘要自洽不等于相机接受。
 - **输出已存在**：解密与重封包工具在输出文件/目录已存在时要求 `--force`（否则 exit 2）。
-- **未验证机型**：与 EXPEED 4/5 同世代但不在上表的机型不能假定适用；Z 系列新包装（`0x260`）不支持。包装方式由镜像决定，不由世代决定（例如 D3400 是 EXPEED 4 + 包装 B）。
+- **未验证机型**：不在上表的机型不能假定适用（其它 EXPEED 3/4/5 或更晚机型）；Z 系列新包装（`0x260`）不支持。包装方式由镜像决定，不由世代决定（例如 D3400 是 EXPEED 4 + 包装 B）。
 - **版本号警告**：`decrypt_firmware.py` 在文件名中的版本数字未出现在模块名时会提示；这是提示，不是错误。
 - **CRC 不是签名**：两级 CRC 只证明结构与完整性自洽；不是厂商签名，也不保证相机或更新器接受修改后的镜像。
 - **不要直接刷入**：仓库不提供可刷写镜像；错误固件可能导致设备变砖。

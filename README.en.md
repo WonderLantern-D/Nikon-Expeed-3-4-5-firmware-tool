@@ -1,6 +1,6 @@
-# Nikon Expeed 4/5 DSLR Firmware Tools (`tools` branch)
+# Nikon Expeed 3/4/5 DSLR Firmware Tools (`tools` branch)
 
-Firmware unpacking, validation, module extraction and repacking tools for Nikon EXPEED 4/5 DSLR update packages.
+Firmware unpacking, validation, module extraction and repacking tools for Nikon EXPEED 3/4/5 DSLR update packages.
 
 This repository is the `tools` branch (fork) of [LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool). It keeps only directly usable tools, key data and concise documentation; research notes, validation history and one-off analysis scripts remain in the original project.
 
@@ -10,7 +10,7 @@ This repository is the `tools` branch (fork) of [LuoStickmin/Nikon-Expeed-3-4-5-
 
 ## Features
 
-- Decrypt and validate legacy-packaged EXPEED 4/5 DSLR firmware (label at `0x00` or `0x20`).
+- Decrypt and validate legacy-packaged EXPEED 3/4/5 DSLR firmware (label at `0x00` or `0x20`).
 - Parse the module directory, verify module CRC16 and package CRC16, and split modules to disk.
 - Rebuild the directory, replace or patch modules and recompute both CRC levels; the output form follows the input (encrypted/plaintext) by default.
 - Recompute the packaging-B header digest when the model's K8 key is available.
@@ -98,7 +98,7 @@ If the input is already a plaintext container, `decrypt_dslr2.py` and `repack_fi
 
 ## Supported models and versions
 
-The `sources` / `validated` fields in `key_all.json` record the following 12 models and 22 versions:
+The `sources` / `validated` fields in `key_all.json` record the following 21 models and 31 versions:
 
 | Model | Versions |
 | --- | --- |
@@ -114,8 +114,25 @@ The `sources` / `validated` fields in `key_all.json` record the following 12 mod
 | D750 | 0101, 0102, 0111, 0115 |
 | D810 | 0102, 0114 |
 | D850 | 0101, 0131 |
+| D4 | 0111 |
+| D800 | 0111 |
+| D800E | 0111 |
+| D600 | 0104 |
+| D610 | 0104 |
+| D3200 | 0104 |
+| D5200 | 0103 |
+| D7100 | 0105 |
+| Df | 0103 |
 
 K8 keys are available for D3400, D500, D5600, D5, D7500 and D850 (see `keys/`). Models outside this table have not been verified.
+
+### Expeed 3 notes
+
+The nine Expeed 3 DSLRs (D4, D800, D800E, D600, D610, D3200, D5200, D7100, Df) all use packaging A (label at `0x00`) and are opened with the same `T1/T2/T3` set and the same single XOR pass. Both CRC levels pass, and `repack_firmware.py --selftest` is byte-identical for all nine.
+
+- Firmware-B modules use two instruction sets: D5200 / D7100 are little-endian ARM; the other seven are big-endian Fujitsu FR. All nine firmware-A modules are big-endian MIPS32.
+- **Fujitsu FR needs no separate decryption**: it uses the same tables and the same decryption path as ARM and Expeed 4/5, with no extra layer. Only the disassembler differs (use Ghidra's `fr60:BE:16:default` for FR; Capstone only covers ARM).
+- Per-module evidence, `e3_probe.py` and further notes are in the original project's [docs/e3-dslr.en.md](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool/blob/main/docs/e3-dslr.en.md).
 
 ## Container format quick reference
 
@@ -130,7 +147,7 @@ K8 keys are available for D3400, D500, D5600, D5, D7500 and D850 (see `keys/`). 
 - **D750 `crc.bin` tag**: the strict validator in `decrypt_firmware.py` requires all-zero tags and rejects the D750. `decrypt_dslr2.py` uses a relaxed validation (still checking the directory and both CRC levels), and `repack_firmware.py` preserves the tag by default.
 - **Packaging-B header digest**: when the body changes, `repack_firmware.py` needs a matching K8 to recompute the digest; otherwise it refuses to write (exit 8). `--allow-stale-header` produces an image with a stale (STALE) header digest. Self-consistent CRCs/digests do not mean the camera accepts the image.
 - **Existing output**: the decrypt and repack tools require `--force` when the output file/directory already exists (otherwise exit 2).
-- **Unverified models**: models in the same EXPEED 4/5 generation but outside the table must not be assumed compatible; the newer Z-series `0x260` packaging is unsupported. Packaging is determined per image, not per generation (D3400, for example, is EXPEED 4 + packaging B).
+- **Unverified models**: models outside the table must not be assumed compatible (other EXPEED 3/4/5 or later models); the newer Z-series `0x260` packaging is unsupported. Packaging is determined per image, not per generation (D3400, for example, is EXPEED 4 + packaging B).
 - **Version warning**: `decrypt_firmware.py` warns when the version digits in the filename do not appear in module names; this is informational, not an error.
 - **CRC is not a signature**: the two CRC levels only show internal structural integrity; they are not vendor signatures and do not guarantee that a camera or updater accepts a modified image.
 - **Do not flash blindly**: this repository ships no flashable images; a bad image can brick the device.
