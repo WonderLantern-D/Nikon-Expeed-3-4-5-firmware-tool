@@ -2,7 +2,7 @@
 
 Firmware unpacking, validation, module extraction and repacking tools for Nikon EXPEED 4/5 DSLR update packages.
 
-This repository is the `tools` branch (fork) of [LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool). It keeps only directly usable tools, key data and concise documentation; research notes, validation history and one-off analysis scripts remain in the original project.
+This repository is the `tools` branch (fork) of [LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool). It keeps only directly usable tools, key data and concise documentation; research notes, validation history and one-off analysis scripts remain in the original project.
 
 [中文](README.md)
 
@@ -157,7 +157,7 @@ K8 keys are available for D3400, D500, D5600, D5, D7500 and D850 (see `keys/`). 
 
 - `decrypt_firmware.py` and `extract_key.py` come from [WonderLantern/nikon-fw-key-tool](https://github.com/WonderLantern/nikon-fw-key-tool) (GPL-3.0); copyright remains with its authors/contributors. The remaining code is this project's DSLR-specific adaptation and tooling.
 - Code is distributed under GPL-3.0; see [LICENSE](LICENSE) for the full text and read [LEGAL.md](LEGAL.md) before use.
-- Original project and full research record (key-recovery process, static-analysis probes, validation matrix, changelog): [LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool).
+- Original project and full research record (key-recovery process, static-analysis probes, validation matrix, changelog): [LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool).
 
 ---
 

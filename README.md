@@ -2,7 +2,7 @@
 
 尼康 EXPEED 4/5 单反固件更新包的解包、校验、切模块与重封装工具。
 
-本仓库是 [LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool) 的 `tools` 分支（fork），只保留可直接使用的工具、密钥数据与简明说明；研究记录、验证过程和历史脚本保留在原项目。
+本仓库是 [LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool) 的 `tools` 分支（fork），只保留可直接使用的工具、密钥数据与简明说明；研究记录、验证过程和历史脚本保留在原项目。
 
 [English](README.en.md)
 
@@ -157,7 +157,7 @@ python extract_key_mix.py  --firmware-dir corpus --out key.json   # 两种包装
 
 - `decrypt_firmware.py` 与 `extract_key.py` 来自 [WonderLantern/nikon-fw-key-tool](https://github.com/WonderLantern/nikon-fw-key-tool)（GPL-3.0），版权归原作者/贡献者。其余代码是本项目在 DSLR 语料上的适配与工具。
 - 代码按 GPL-3.0 分发；完整条款见 [LICENSE](LICENSE)，使用前请阅读 [LEGAL.md](LEGAL.md)。
-- 原项目与完整研究记录（密钥恢复过程、静态分析探针、验证矩阵、更新历史）：[LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool)。
+- 原项目与完整研究记录（密钥恢复过程、静态分析探针、验证矩阵、更新历史）：[LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool](https://github.com/LuoStickmin/Nikon-Expeed-3-4-5-firmware-tool)。
 
 ---
 
